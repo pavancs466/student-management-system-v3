@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campus-connect
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: campus-connect
+  template:
+    metadata:
+      labels:
+        app: campus-connect
+    spec:
+      initContainers:
+        - name: wait-for-mongo
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z mongo 27017; do
+                echo "Waiting for MongoDB..."
+                sleep 5
+              done
+              echo "MongoDB is ready!"
+      containers:
+        - name: campus-connect
+          image: pavangowdacs/student-management-system:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: campus-connect-config
+            - secretRef:
+                name: campus-connect-secret
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 10

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: campus-connect-config
+data:
+  NODE_ENV: "development"
+  PORT: "3000"
+  MONGODB_URI: "mongodb://mongo:27017/student_management_system"
