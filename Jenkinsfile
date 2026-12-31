@@ -11,19 +11,19 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'npm ci'
+                bat 'npm.cmd ci'
             }
         }
 
         stage('Build') {
             steps {
-                sh 'npm run'
+                bat 'npm.cmd run'
             }
         }
 
         stage('Test') {
             steps {
-                sh 'npm test'
+                bat 'npm.cmd test'
             }
         }
 
@@ -32,7 +32,7 @@ pipeline {
                 script {
                     def scannerHome = tool 'SonarScanner'
                     withSonarQubeEnv('SonarQube') {
-                        sh "${scannerHome}/bin/sonar-scanner"
+                        bat "\"${scannerHome}\\bin\\sonar-scanner.bat\""
                     }
                 }
             }
